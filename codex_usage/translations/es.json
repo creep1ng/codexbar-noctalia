@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "codexbar_path": {
+      "description": "Nombre del comando en PATH o ruta absoluta al ejecutable.",
+      "label": "Ruta de CodexBar"
+    },
+    "compact_mode": {
+      "description": "Reduce las etiquetas del widget de barra.",
+      "label": "Modo compacto"
+    },
+    "critical_threshold": {
+      "description": "Porcentaje a partir del cual se muestra el estado crítico.",
+      "label": "Umbral crítico"
+    },
+    "refresh_interval_seconds": {
+      "description": "Segundos entre consultas automáticas.",
+      "label": "Intervalo de actualización"
+    },
+    "show_five_hour": {
+      "label": "Mostrar límite de 5 horas"
+    },
+    "show_weekly": {
+      "label": "Mostrar límite semanal"
+    },
+    "source": {
+      "description": "Fuente de autenticación usada por CodexBar. El plugin sólo usa la CLI local.",
+      "label": "Fuente",
+      "options": {
+        "cli": "Codex CLI"
+      }
+    },
+    "warning_threshold": {
+      "description": "Porcentaje a partir del cual se muestra una advertencia.",
+      "label": "Umbral de advertencia"
+    }
+  }
+}

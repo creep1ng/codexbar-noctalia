@@ -1,0 +1,35 @@
+[
+  {
+    "provider": "codex",
+    "source": "codex-cli",
+    "version": "1.2.3",
+    "usage": {
+      "accountEmail": "developer@example.invalid",
+      "loginMethod": "chatgpt",
+      "identity": {
+        "providerID": "codex",
+        "accountEmail": "developer@example.invalid",
+        "loginMethod": "chatgpt"
+      },
+      "primary": {
+        "usedPercent": 32,
+        "windowMinutes": 300,
+        "resetsAt": "2026-07-10T01:00:00Z",
+        "resetDescription": "in 3 hours"
+      },
+      "secondary": {
+        "usedPercent": 47,
+        "windowMinutes": 10080,
+        "resetsAt": "2026-07-14T00:00:00Z",
+        "resetDescription": "in 4 days"
+      },
+      "tertiary": null,
+      "updatedAt": "2026-07-09T22:00:00Z"
+    },
+    "credits": {
+      "remaining": 18.5,
+      "events": [],
+      "updatedAt": "2026-07-09T22:00:00Z"
+    }
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "provider": "codex",
+    "usage": {
+      "primary": {
+        "used_percent": "12.5%",
+        "window_minutes": "300",
+        "resets_at": "2026-07-10T02:00:00Z"
+      },
+      "secondary": {
+        "remaining_percent": "54%",
+        "window_minutes": 10080
+      }
+    }
+  }
+]

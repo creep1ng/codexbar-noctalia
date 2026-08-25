@@ -1,0 +1,13 @@
+[[plugin]]
+id = "reariast128/codex_usage"
+name = "Codex Usage"
+version = "0.1.0"
+plugin_api = 3
+author = "reariast128"
+license = "MIT"
+icon = "sparkles"
+description = "OpenAI Codex usage limits in the Noctalia bar and a native details panel."
+deprecated = false
+min_noctalia = "5.0.0"
+tags = ["codex", "openai", "usage", "productivity"]
+dependencies = ["codexbar"]

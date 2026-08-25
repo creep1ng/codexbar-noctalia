@@ -1,0 +1,89 @@
+id = "reariast128/codex_usage"
+name = "Codex Usage"
+version = "0.1.0"
+plugin_api = 3
+min_noctalia = "5.0.0"
+author = "reariast128"
+license = "MIT"
+icon = "sparkles"
+description = "Muestra los límites de uso de OpenAI Codex mediante CodexBar."
+tags = ["codex", "openai", "usage", "productivity"]
+dependencies = ["codexbar"]
+
+[[setting]]
+key = "codexbar_path"
+type = "string"
+label_key = "settings.codexbar_path.label"
+description_key = "settings.codexbar_path.description"
+default = "codexbar"
+
+[[setting]]
+key = "source"
+type = "select"
+label_key = "settings.source.label"
+description_key = "settings.source.description"
+default = "cli"
+options = [{ value = "cli", label_key = "settings.source.options.cli" }]
+
+[[setting]]
+key = "refresh_interval_seconds"
+type = "int"
+label_key = "settings.refresh_interval_seconds.label"
+description_key = "settings.refresh_interval_seconds.description"
+default = 300
+min = 30
+max = 3600
+
+[[setting]]
+key = "show_five_hour"
+type = "bool"
+label_key = "settings.show_five_hour.label"
+default = true
+
+[[setting]]
+key = "show_weekly"
+type = "bool"
+label_key = "settings.show_weekly.label"
+default = true
+
+[[setting]]
+key = "compact_mode"
+type = "bool"
+label_key = "settings.compact_mode.label"
+description_key = "settings.compact_mode.description"
+default = false
+
+[[setting]]
+key = "warning_threshold"
+type = "int"
+label_key = "settings.warning_threshold.label"
+description_key = "settings.warning_threshold.description"
+default = 75
+min = 0
+max = 100
+
+[[setting]]
+key = "critical_threshold"
+type = "int"
+label_key = "settings.critical_threshold.label"
+description_key = "settings.critical_threshold.description"
+default = 90
+min = 0
+max = 100
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[panel]]
+id = "details"
+entry = "panel.luau"
+width = 460
+height = 620
+placement = "attached"
+position = "auto"
+open_near_click = true
+
+[[widget]]
+id = "usage"
+entry = "bar.luau"

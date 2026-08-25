@@ -1,0 +1,15 @@
+[
+  {
+    "provider": "codex",
+    "source": "codex-cli",
+    "usage": {
+      "primary": null,
+      "secondary": {
+        "windowMinutes": 10080,
+        "resetsAt": "2026-07-21T01:06:01Z",
+        "usedPercent": 1
+      },
+      "tertiary": null
+    }
+  }
+]
