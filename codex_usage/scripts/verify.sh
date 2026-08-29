@@ -49,7 +49,9 @@ jq empty \
   "$PLUGIN_DIR/fixtures/codexbar-valid.json" \
   "$PLUGIN_DIR/fixtures/codexbar-minimal.json" \
   "$PLUGIN_DIR/fixtures/codexbar-null-fields.json" \
-  "$PLUGIN_DIR/fixtures/codexbar-weekly-only.json"
+  "$PLUGIN_DIR/fixtures/codexbar-weekly-only.json" \
+  "$PLUGIN_DIR/fixtures/codexbar-provider-compatibility-error.json" \
+  "$PLUGIN_DIR/fixtures/codexbar-provider-generic-error.json"
 jq -e '.[0].usage.primary.usedPercent == 32 and .[0].usage.secondary.usedPercent == 47' \
   "$PLUGIN_DIR/fixtures/codexbar-valid.json" >/dev/null
 jq -e '.[0].usage.primary.used_percent == "12.5%" and .[0].usage.secondary.remaining_percent == "54%"' \
@@ -58,6 +60,12 @@ jq -e '.[0].usage.primary == null and .[0].usage.secondary == null' \
   "$PLUGIN_DIR/fixtures/codexbar-null-fields.json" >/dev/null
 jq -e '.[0].usage.primary == null and .[0].usage.secondary.windowMinutes == 10080 and .[0].usage.secondary.usedPercent == 1' \
   "$PLUGIN_DIR/fixtures/codexbar-weekly-only.json" >/dev/null
+jq -e '.[0].error.kind == "provider" and .[0].error.message == "Codex returned invalid data: codex app-server closed stdout"' \
+  "$PLUGIN_DIR/fixtures/codexbar-provider-compatibility-error.json" >/dev/null
+jq -e '.[0].error.kind == "provider" and .[0].error.message == "Codex returned invalid data: unrelated provider failure"' \
+  "$PLUGIN_DIR/fixtures/codexbar-provider-generic-error.json" >/dev/null
+grep -Fq 'Actualiza CodexBar a una versión con la corrección de compatibilidad de Codex CLI.' \
+  "$PLUGIN_DIR/service.luau"
 if jq empty "$PLUGIN_DIR/fixtures/codexbar-invalid.json" >/dev/null 2>&1; then
   printf 'El fixture inválido fue aceptado inesperadamente.\n' >&2
   exit 1

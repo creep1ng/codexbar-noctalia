@@ -257,6 +257,7 @@ local function adaptPayload(decoded)
 					kind = "codexbar_error",
 					code = finiteNumber(errorPayload and errorPayload.code),
 					provider_kind = nonEmptyString(errorPayload and errorPayload.kind),
+					provider_message = nonEmptyString(errorPayload and errorPayload.message),
 				}
 		end
 		return nil, { kind = "missing_codex_row" }
@@ -285,6 +286,23 @@ local function adaptPayload(decoded)
 		updated_at = nonEmptyString(firstValue(usage, { "updatedAt", "updated_at" })),
 	},
 		nil
+end
+
+local function codexbarCompatibilityGuidance(errorPayload)
+	if type(errorPayload) ~= "table" then
+		return nil
+	end
+	if
+		errorPayload.provider_kind == "provider"
+		and errorPayload.provider_message == "Codex returned invalid data: codex app-server closed stdout"
+	then
+		return {
+			kind = "codexbar_codex_cli_compatibility",
+			message = "Actualiza CodexBar para que sea compatible con tu Codex CLI.",
+			detail = "Actualiza CodexBar a una versión con la corrección de compatibilidad de Codex CLI.",
+		}
+	end
+	return nil
 end
 
 local function shellQuote(value)
@@ -480,14 +498,18 @@ local function completeWithVersion(model, requestExecutable, requestGeneration)
 	end
 end
 
-local function structuredErrorDetail(stdout, exitCode)
+local function structuredError(stdout, exitCode)
 	local decoded = noctalia.json.decode(stdout or "")
 	local _, payloadError = adaptPayload(decoded)
+	local guidance = codexbarCompatibilityGuidance(payloadError)
+	if guidance ~= nil then
+		return guidance.kind, guidance.message, guidance.detail
+	end
 	local detail = `Código de salida: {exitCode}`
 	if type(payloadError) == "table" and payloadError.provider_kind ~= nil then
 		detail ..= `; tipo: {payloadError.provider_kind}`
 	end
-	return detail
+	return "execution", "No fue posible consultar el uso de Codex.", detail
 end
 
 requestRefresh = function(reason, checkToken)
@@ -548,11 +570,8 @@ requestRefresh = function(reason, checkToken)
 			return
 		end
 		if result.exitCode ~= 0 then
-			failRequest(
-				"execution",
-				"No fue posible consultar el uso de Codex.",
-				structuredErrorDetail(result.stdout, result.exitCode)
-			)
+			local kind, message, detail = structuredError(result.stdout, result.exitCode)
+			failRequest(kind, message, detail)
 			return
 		end
 
@@ -569,6 +588,11 @@ requestRefresh = function(reason, checkToken)
 		local model, adapterError = adaptPayload(decoded)
 		if model == nil then
 			local kind = if type(adapterError) == "table" then adapterError.kind else "unknown"
+			local guidance = codexbarCompatibilityGuidance(adapterError)
+			if guidance ~= nil then
+				failRequest(guidance.kind, guidance.message, guidance.detail)
+				return
+			end
 			failRequest(
 				"invalid_structure",
 				"Los datos de Codex no tienen una estructura reconocible.",
@@ -635,6 +659,29 @@ local function runFixtureSelfTest(checkToken)
 			table.insert(failures, "weekly_only")
 		end
 
+		local compatibilityErrorText =
+			noctalia.readFile(pluginDirectory .. "/fixtures/codexbar-provider-compatibility-error.json")
+		local compatibilityKind, compatibilityMessage, compatibilityDetail = structuredError(compatibilityErrorText, 1)
+		if
+			compatibilityKind ~= "codexbar_codex_cli_compatibility"
+			or compatibilityMessage ~= "Actualiza CodexBar para que sea compatible con tu Codex CLI."
+			or compatibilityDetail
+				~= "Actualiza CodexBar a una versión con la corrección de compatibilidad de Codex CLI."
+		then
+			table.insert(failures, "provider_compatibility")
+		end
+
+		local genericProviderErrorText =
+			noctalia.readFile(pluginDirectory .. "/fixtures/codexbar-provider-generic-error.json")
+		local genericKind, genericMessage, genericDetail = structuredError(genericProviderErrorText, 1)
+		if
+			genericKind ~= "execution"
+			or genericMessage ~= "No fue posible consultar el uso de Codex."
+			or genericDetail ~= "Código de salida: 1; tipo: provider"
+		then
+			table.insert(failures, "provider_generic")
+		end
+
 		local invalidText = noctalia.readFile(pluginDirectory .. "/fixtures/codexbar-invalid.json")
 		local invalidDecoded = if type(invalidText) == "string" then noctalia.json.decode(invalidText) else nil
 		if invalidDecoded ~= nil then
@@ -647,7 +694,7 @@ local function runFixtureSelfTest(checkToken)
 	noctalia.state.set(SELF_TEST_KEY, result)
 	writeRuntimeResult("self-test", validCheckToken(checkToken), result)
 	if passed then
-		noctalia.log("codex_usage: fixture self-test passed (5 cases)")
+		noctalia.log("codex_usage: fixture self-test passed (7 cases)")
 	else
 		noctalia.log(`codex_usage: fixture self-test failed ({table.concat(failures, ",")})`)
 	end
