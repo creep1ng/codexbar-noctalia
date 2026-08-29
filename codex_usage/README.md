@@ -141,7 +141,7 @@ Con el plugin instalado, habilitado y su servicio activo:
 noctalia msg panel-toggle reariast128/codex_usage:details
 ```
 
-El modo live confirma descubrimiento, ejecuta el self-test del adaptador con cinco fixtures y espera una actualización productiva con límite semanal. El self-test cubre JSON completo, campos opcionales ausentes, `null`, cuentas que sólo exponen el límite semanal y JSON inválido.
+El modo live confirma descubrimiento, ejecuta el self-test del adaptador con siete fixtures y espera una actualización productiva con límite semanal. El self-test cubre JSON completo, campos opcionales ausentes, `null`, cuentas que sólo exponen el límite semanal, el error de compatibilidad conocido entre CodexBar y Codex CLI, otro error de proveedor genérico y JSON inválido.
 
 ## Matriz de pruebas manuales
 
@@ -204,6 +204,15 @@ Verifica `command -v codexbar`. Si el comando no está en el entorno heredado po
 ### CodexBar falla
 
 El panel muestra `No fue posible consultar el uso de Codex.` y ofrece un detalle técnico plegable. Ejecuta el comando inicial en una terminal para confirmar autenticación y salida JSON sin compartir su contenido, porque puede incluir email e identidad.
+
+Cuando el panel indique que actualices CodexBar para que sea compatible con tu Codex CLI, instala una versión de CodexBar que incluya la corrección de compatibilidad de Codex CLI y vuelve a ejecutar:
+
+```bash
+codexbar --version
+codexbar usage --provider codex --source cli --format json
+```
+
+El plugin no sustituye ni modifica el protocolo interno entre CodexBar y Codex CLI.
 
 ### El widget no aparece
 
